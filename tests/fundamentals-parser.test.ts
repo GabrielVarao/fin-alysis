@@ -107,6 +107,16 @@ describe('extractSector and extractIndustry', () => {
 });
 
 describe('extractAnnualEps and extractPeriodEnd', () => {
+  it('does not treat a TTM EPS as a completed financial year', () => {
+    const table = '<section id="profit-loss"><table><thead><tr>' +
+      '<th></th><th data-date-key="2026-03-31">Mar 2026</th><th> TTM </th></tr></thead>' +
+      '<tbody><tr><td>EPS in Rs</td><td>-1.25</td><td>8.9</td></tr></tbody></table></section>';
+
+    expect(extractAnnualEps(table)).toBe(-1.25);
+    expect(extractAnnualEps(table.replace('<td>-1.25</td>', '<td></td>'))).toBeNull();
+    expect(extractPeriodEnd(table)).toBe('2026-03-31');
+  });
+
   it('takes the most recent populated year', () => {
     expect(extractAnnualEps(SCREENER_LOSSMAKING)).toBe(-0.34);
     expect(extractAnnualEps(SCREENER_PROFITABLE)).toBe(9.81);

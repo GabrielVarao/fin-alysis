@@ -268,8 +268,9 @@ Vercel would silently bump on a future major.
   the P/E printed beside it, but not with the live price at the top of the page.
 - A failed request is retried once automatically, so the page does not depend on
   the reader pressing anything.
-- Company figures are the latest completed financial year. They are not a
-  trailing twelve-month view and are not adjusted for later restatements.
+- EPS comes from the latest populated fiscal-year column, excluding trailing
+  twelve months (TTM). Stock P/E is the provider's published TTM ratio. Figures
+  reflect the values reported by the source at retrieval.
 - Screener.in does not publish a debt-to-equity figure on the pages Fin-alysis
   reads, so leverage is not shown and is not scored.
 - The cache is per instance, so upstream request volume scales with traffic.

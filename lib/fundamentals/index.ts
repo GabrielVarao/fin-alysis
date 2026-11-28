@@ -202,12 +202,15 @@ export function extractIndustry(html: string): string | null {
 
 /**
  * Most recent populated value in a labelled row of a financial table.
- * Columns run oldest to newest, so scanning from the right finds the latest
- * year and tolerates blank trailing cells.
+ * Annual columns run oldest to newest. Skip the trailing twelve-month column
+ * and tolerate blank annual cells.
  */
 function latestTableValue(html: string, sectionId: string, label: string): number | null {
   const section = sectionHtml(html, sectionId);
   if (!section) return null;
+  const header = section.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/i)?.[1] ?? '';
+  const headings = Array.from(header.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi));
+  const trailingIndex = headings.findIndex((cell) => textOf(cell[1]).toUpperCase() === 'TTM');
 
   for (const row of section.split(/<tr\b/i).slice(1)) {
     // Capture each cell's inner content rather than splitting on the tag, which
@@ -217,6 +220,7 @@ function latestTableValue(html: string, sectionId: string, label: string): numbe
     if (textOf(cells[0]).toLowerCase() !== label.toLowerCase()) continue;
 
     for (let index = cells.length - 1; index >= 1; index -= 1) {
+      if (index === trailingIndex) continue;
       const value = parseNumber(textOf(cells[index]));
       if (value !== null) return value;
     }
