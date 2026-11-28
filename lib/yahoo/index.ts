@@ -13,7 +13,8 @@ const REQUEST_TIMEOUT_MS = 10_000;
  * loudly rather than displaying the number.
  */
 const MIN_PLAUSIBLE_PRICE = 0.01;
-const MAX_PLAUSIBLE_PRICE = 100_000;
+// MRF trades above ₹1 lakh; ₹5 lakh still catches a paise/rupee mix-up.
+const MAX_PLAUSIBLE_PRICE = 500_000;
 
 /** An NSE equity is quoted in rupees. Anything else is a different instrument. */
 const EXPECTED_CURRENCY = 'INR';

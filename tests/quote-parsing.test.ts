@@ -96,6 +96,14 @@ describe('rejection rules', () => {
     expect(() => parseYahooChartResult(YAHOO_UNIT_ERROR, 'IDEA')).toThrow(QuoteRejected);
   });
 
+  it('accepts a share priced above one lakh rupees, such as MRF', () => {
+    const mrf = {
+      ...YAHOO_MARKET_CLOSED,
+      meta: { ...YAHOO_MARKET_CLOSED.meta, symbol: 'MRF.NS', regularMarketPrice: 116920 },
+    };
+    expect(parseYahooChartResult(mrf, 'MRF').price).toBe(116920);
+  });
+
   it('rejects a payload with no usable price', () => {
     expect(() => parseYahooChartResult({ meta: { currency: 'INR' } }, 'TEST')).toThrow(QuoteRejected);
   });
