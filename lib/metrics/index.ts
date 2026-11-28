@@ -425,15 +425,13 @@ const RANGE_PRACTICAL_MIDPOINT = 30;
 const WEEKLY_SCALE = 6;
 const DAILY_SCALE = 8;
 
-function rangePosition(price: StockPrice | null): number | null {
+function rawRangePosition(price: StockPrice | null): number | null {
   if (!price) return null;
   const { fiftyTwoWeekHigh, fiftyTwoWeekLow, price: current } = price;
   if (fiftyTwoWeekHigh === null || fiftyTwoWeekLow === null) return null;
   if (fiftyTwoWeekHigh <= fiftyTwoWeekLow) return null;
 
-  const raw = ((current - fiftyTwoWeekLow) / (fiftyTwoWeekHigh - fiftyTwoWeekLow)) * 100;
-  const recentred = 50 + (raw - RANGE_PRACTICAL_MIDPOINT);
-  return Math.max(0, Math.min(100, recentred));
+  return ((current - fiftyTwoWeekLow) / (fiftyTwoWeekHigh - fiftyTwoWeekLow)) * 100;
 }
 
 /**
@@ -462,12 +460,10 @@ function movePosition(changePercent: number | null, scale: number): number | nul
  */
 export type SignalsState = 'buoyant' | 'steady' | 'soft';
 
-/** Turn a compressed position back into words a reader can check. */
-function describeRange(position: number): string {
-  const raw = position - 50 + RANGE_PRACTICAL_MIDPOINT;
-  if (raw <= 10) return 'in the bottom tenth';
-  if (raw >= 90) return 'in the top tenth';
-  return `${raw.toFixed(0)}%`;
+function describeRange(raw: number): string {
+  if (raw <= 10) return 'The price sits in the bottom tenth of its 52-week range.';
+  if (raw >= 90) return 'The price sits in the top tenth of its 52-week range.';
+  return `The price sits ${raw.toFixed(0)}% of the way between its 52-week low and its 52-week high.`;
 }
 
 /**
@@ -490,6 +486,10 @@ export function calculateSignalsScore(
   available: number;
   notes: string[];
 } {
+  const rawRange = rawRangePosition(price);
+  const rangeScore =
+    rawRange === null ? null : Math.max(0, Math.min(100, 50 + (rawRange - RANGE_PRACTICAL_MIDPOINT)));
+  const rangeNote = rawRange === null ? '' : describeRange(rawRange);
   const inputs: {
     label: string;
     value: number | null;
@@ -498,14 +498,13 @@ export function calculateSignalsScore(
   }[] = [
     {
       label: '12-month range position',
-      value: rangePosition(price),
+      value: rangeScore,
       // Double weight. The range term is the slowest and most informative input,
       // and it is recentred so it cannot drag the whole reading down with the
       // market. That is what earns the extra weight: a stock resting on its
       // 52-week low should not be rescued by one good session.
       weight: 2,
-      note: (value) =>
-        `The price sits ${describeRange(value)} of the way between its 52-week low and its 52-week high.`,
+      note: () => rangeNote,
     },
     {
       label: 'Recent movement',

@@ -50,6 +50,15 @@ describe('calculateSignalsScore', () => {
     expect(reading.state).toBe('steady');
   });
 
+  it.each([
+    [177.5, 'sits 85% of the way'],
+    [200, 'in the top tenth'],
+  ])('describes the raw range position for a quote of %s', (current, note) => {
+    const reading = calculateSignalsScore(price({ price: current }), 'neutral', true);
+    expect(reading.score).toBe(70);
+    expect(reading.notes[0]).toContain(note);
+  });
+
   it('reads a stock at the top of its range higher than one at the bottom', () => {
     const top = calculateSignalsScore(price({ price: 200 }), 'neutral', true);
     const bottom = calculateSignalsScore(price({ price: 50 }), 'neutral', true);
