@@ -59,7 +59,7 @@ const DEFINITIONS: Record<EducationKey, MetricDefinition> = {
   peRatio: {
     key: 'peRatio',
     name: 'P/E, price to earnings',
-    shortDescription: 'Roughly what you pay for each rupee of annual profit.',
+    shortDescription: 'What the market pays for each rupee of trailing twelve-month earnings.',
     whyItMatters: 'It makes differently sized companies comparable on price.',
     interpretation: 'Read it against peers, expected growth, and the company’s own history.',
     caveat: 'A low P/E is not automatically a bargain. It can reflect slow growth, risk, or a cyclical peak. It is not meaningful for a company that is losing money, which is why this figure is often left blank here.',
@@ -84,9 +84,9 @@ const DEFINITIONS: Record<EducationKey, MetricDefinition> = {
     key: 'eps',
     name: 'EPS, earnings per share',
     shortDescription: 'Profit attributable to one share, for the latest completed financial year.',
-    whyItMatters: 'It is the basis of P/E and a first check on whether the company is profitable.',
+    whyItMatters: 'It is a first check on profitability over a completed fiscal year. The published P/E uses trailing twelve-month earnings, which can cover a different period.',
     interpretation: 'Read it alongside dilution, one-off gains, and the trend over several years.',
-    caveat: 'A single year can be distorted by a one-off. This is the most recent full year, not a trailing twelve-month figure.',
+    caveat: 'A one-off can distort a single year. This figure uses the latest populated fiscal-year column and excludes the TTM column.',
   },
   businessQuality: {
     key: 'businessQuality',
