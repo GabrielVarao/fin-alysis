@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MIN_ARTICLES_FOR_TONE,
   matchesCompany,
@@ -42,7 +42,24 @@ const RSS = `<?xml version="1.0"?>
 </channel></rss>`;
 
 describe('parseRssFeed', () => {
+  // The fixtures carry fixed dates (28 Sep 2026) and the parser drops stories
+  // older than 45 days, so the clock is pinned to the fixtures' day. Without
+  // this the suite starts failing 45 days after the fixtures were written.
+  const FIXTURE_NOW = new Date('2026-09-28T12:00:00Z');
+
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(FIXTURE_NOW);
   const articles = parseRssFeed(RSS);
+  vi.useRealTimers();
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(FIXTURE_NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('keeps articles that carry a real publication date', () => {
     expect(articles.map((article) => article.title)).toContain(
