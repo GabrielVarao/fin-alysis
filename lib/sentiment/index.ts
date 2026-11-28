@@ -493,7 +493,12 @@ export function matchesCompany(text: string, input: CompanyMatcherInput): boolea
 
 export type CompanyContext = CompanyMatcherInput | null;
 
-type CachedNews = { items: NewsItem[]; fetchedAt: string; warnings: string[] };
+type CachedNews = {
+  items: NewsItem[];
+  fetchedAt: string;
+  warnings: string[];
+  state: CompanyNewsResult['state'];
+};
 
 const newsCacheKey = (symbol: string) => `news_v2_${symbol.toUpperCase()}`;
 
@@ -552,6 +557,7 @@ async function fetchQuery(query: string): Promise<ParsedArticle[]> {
 
 export interface CompanyNewsResult {
   items: NewsItem[];
+  state: 'ok' | 'empty' | 'unavailable';
   tone: ToneReading;
   provenance: Provenance;
 }
@@ -578,6 +584,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
 
     return {
       items,
+      state: cached.data.state,
       tone: summariseTone(scored, scored.length),
       provenance: buildProvenance({
         cacheHit: true,
@@ -634,10 +641,13 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
     .filter((score): score is number => typeof score === 'number');
 
   const fetchedAt = new Date().toISOString();
+  const state = items.length > 0
+    ? 'ok'
+    : responses.some((response) => response.status === 'fulfilled') ? 'empty' : 'unavailable';
   // Cache misses too, briefly, so an uncovered symbol cannot fan out requests.
   cache.set(
     key,
-    { items, fetchedAt, warnings },
+    { items, fetchedAt, warnings, state },
     items.length > 0 ? NEWS_TTL_MS : NEWS_EMPTY_TTL_MS
   );
 
@@ -649,6 +659,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
 
   return {
     items,
+    state,
     tone,
     provenance: buildProvenance({
       cacheHit: false,

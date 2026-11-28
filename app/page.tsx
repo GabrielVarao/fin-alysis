@@ -931,7 +931,7 @@ export default function Page() {
                 news={
                   news
                     ? {
-                        state: news.items.length > 0 ? ("ok" as const) : ("empty" as const),
+                        state: news.state,
                         tone: news.tone.tone,
                         articleCount: news.tone.articleCount,
                         toneThin: news.tone.thin,
@@ -951,15 +951,7 @@ export default function Page() {
               items={news?.items ?? []}
               provenance={newsProvenance}
               loading={loading}
-              state={
-                loading
-                  ? "loading"
-                  : news
-                    ? news.items.length > 0
-                      ? "ok"
-                      : "empty"
-                    : "unavailable"
-              }
+              state={loading ? "loading" : (news?.state ?? "unavailable")}
               unknownSymbol={unknownSymbol}
             />
 
