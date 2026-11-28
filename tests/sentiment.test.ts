@@ -1,12 +1,43 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MIN_ARTICLES_FOR_TONE,
+  getNews,
   matchesCompany,
   parseRssFeed,
   scoreHeadline,
   summariseTone,
 } from '@/lib/sentiment';
 import { buildResearchLinks } from '@/lib/research-links';
+import cache from '@/lib/cache';
+
+describe('news retrieval state', () => {
+  beforeEach(() => cache.clear());
+  afterEach(() => {
+    cache.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps a failed retrieval unavailable on a cache hit', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect((await getNews(null)).state).toBe('unavailable');
+    expect((await getNews(null)).state).toBe('unavailable');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('treats a successful query with no articles as empty, despite a partial outage', async () => {
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(new Response('<rss><channel></channel></rss>'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await getNews({ symbol: 'RELIANCE', companyName: 'Reliance Industries', aliases: [] });
+    expect(result.state).toBe('empty');
+    expect(result.items).toEqual([]);
+    expect(result.provenance.warnings).toHaveLength(1);
+  });
+});
 
 const RSS = `<?xml version="1.0"?>
 <rss><channel>
